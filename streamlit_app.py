@@ -1,165 +1,228 @@
 import streamlit as st
 import joblib
 
-# -----------------------
+# ==========================
 # Load Model
-# -----------------------
+# ==========================
 model = joblib.load("Model/cyber_abuse_model.pkl")
 vectorizer = joblib.load("Model/tfidf_vectorizer.pkl")
 
-# -----------------------
-# Page Settings
-# -----------------------
+# ==========================
+# Page Config
+# ==========================
 st.set_page_config(
-    page_title="Cyber Abuse Detection",
+    page_title="Cyber Abuse Detector",
     page_icon="🛡️",
-    layout="centered"
+    layout="wide"
 )
 
-# -----------------------
+# ==========================
 # Custom CSS
-# -----------------------
+# ==========================
 st.markdown("""
 <style>
 
 .stApp{
-    background: linear-gradient(135deg,#0f172a,#1e293b,#334155);
+background: linear-gradient(135deg,#0d1117,#161b22,#21262d);
+color:white;
 }
 
-.main{
-    color:white;
+.block-container{
+padding-top:2rem;
+padding-bottom:2rem;
 }
 
-.title{
-    text-align:center;
-    font-size:42px;
-    font-weight:bold;
-    color:#38bdf8;
+.main-title{
+text-align:center;
+font-size:55px;
+font-weight:bold;
+color:#58a6ff;
+margin-bottom:5px;
 }
 
 .subtitle{
-    text-align:center;
-    color:#cbd5e1;
-    font-size:18px;
-    margin-bottom:30px;
+text-align:center;
+font-size:20px;
+color:#c9d1d9;
+margin-bottom:35px;
 }
 
-.result-box{
-    padding:20px;
-    border-radius:15px;
-    text-align:center;
-    font-size:24px;
-    font-weight:bold;
+.info-box{
+background:#161b22;
+padding:20px;
+border-radius:15px;
+border:1px solid #30363d;
 }
 
-.footer{
-    text-align:center;
-    color:#94a3b8;
-    margin-top:40px;
-    font-size:14px;
+.result-safe{
+background:#0d4429;
+padding:20px;
+border-radius:12px;
+text-align:center;
+font-size:28px;
+font-weight:bold;
+color:#7ee787;
+margin-top:20px;
 }
 
-.stButton>button{
-    width:100%;
-    height:55px;
-    border-radius:12px;
-    background:#0ea5e9;
-    color:white;
-    font-size:20px;
-    font-weight:bold;
-    border:none;
-}
-
-.stButton>button:hover{
-    background:#0284c7;
+.result-abuse{
+background:#5a1e1e;
+padding:20px;
+border-radius:12px;
+text-align:center;
+font-size:28px;
+font-weight:bold;
+color:#ff7b72;
+margin-top:20px;
 }
 
 textarea{
-    border-radius:12px !important;
+border-radius:12px !important;
+background:#0d1117 !important;
+color:white !important;
+}
+
+.stButton>button{
+width:100%;
+height:60px;
+border-radius:12px;
+background:#238636;
+color:white;
+font-size:20px;
+font-weight:bold;
+border:none;
+transition:0.3s;
+}
+
+.stButton>button:hover{
+background:#2ea043;
+transform:scale(1.02);
+}
+
+.footer{
+text-align:center;
+margin-top:40px;
+color:#8b949e;
+font-size:15px;
+}
+
+.metric-box{
+background:#161b22;
+padding:20px;
+border-radius:12px;
+text-align:center;
+border:1px solid #30363d;
 }
 
 </style>
 """, unsafe_allow_html=True)
 
-# -----------------------
+# ==========================
 # Header
-# -----------------------
+# ==========================
+st.markdown("<div class='main-title'>🛡 Cyber Abuse Detection System</div>", unsafe_allow_html=True)
+st.markdown("<div class='subtitle'>Roman Urdu Comment Classification using Machine Learning & NLP</div>", unsafe_allow_html=True)
 
-st.markdown("<div class='title'>🛡️ Cyber Abuse Detection</div>", unsafe_allow_html=True)
+# ==========================
+# Layout
+# ==========================
+left, right = st.columns([2,1])
 
-st.markdown(
-"<div class='subtitle'>Machine Learning based Roman Urdu Comment Analyzer</div>",
-unsafe_allow_html=True
-)
+# --------------------------
+# Left Column
+# --------------------------
+with left:
 
-# -----------------------
-# Sidebar
-# -----------------------
+    st.subheader("💬 Enter a Comment")
 
-with st.sidebar:
+    comment = st.text_area(
+        "",
+        height=220,
+        placeholder="Example:\nTum bohat ache ho\nYa phir koi abusive Roman Urdu sentence..."
+    )
 
-    st.header("ℹ️ About")
+    analyze = st.button("🔍 Analyze Text")
 
-    st.write("""
-This application detects whether a Roman Urdu comment is:
+    if analyze:
 
-- 🚨 Abusive
-- ✅ Non-Abusive
-
-using Machine Learning and NLP.
-""")
-
-# -----------------------
-# Input
-# -----------------------
-
-comment = st.text_area(
-"💬 Enter Roman Urdu Comment",
-placeholder="Example: tum bohat ache ho",
-height=170
-)
-
-# -----------------------
-# Prediction
-# -----------------------
-
-if st.button("🔍 Analyze Comment"):
-
-    if comment.strip()=="":
-
-        st.warning("Please enter a comment.")
-
-    else:
-
-        vector = vectorizer.transform([comment])
-
-        prediction = model.predict(vector)[0]
-
-        st.write("")
-
-        if prediction==1:
-
-            st.success("✅ Non-Abusive Comment")
-
+        if comment.strip() == "":
+            st.warning("Please enter a comment first.")
 
         else:
 
-             st.error("🚨 Abusive Comment Detected")
-            
+            vector = vectorizer.transform([comment])
+            prediction = model.predict(vector)[0]
 
-      
+            if prediction == 1:
+                st.markdown("""
+                <div class="result-safe">
+                ✅ NON-ABUSIVE COMMENT
+                </div>
+                """, unsafe_allow_html=True)
 
-# -----------------------
+            else:
+                st.markdown("""
+                <div class="result-abuse">
+                🚨 ABUSIVE COMMENT DETECTED
+                </div>
+                """, unsafe_allow_html=True)
+
+# --------------------------
+# Right Column
+# --------------------------
+with right:
+
+    st.markdown("""
+    <div class="info-box">
+
+    <h3>📖 About</h3>
+
+    This web application uses a trained Machine Learning model to classify
+    Roman Urdu comments into:
+
+    <br><br>
+
+    ✅ Non-Abusive
+
+    🚨 Abusive
+
+    <hr>
+
+    <b>Technology Used</b>
+
+    <ul>
+        <li>Python</li>
+        <li>Scikit-Learn</li>
+        <li>TF-IDF Vectorizer</li>
+        <li>Streamlit</li>
+    </ul>
+
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.write("")
+
+    st.markdown("""
+    <div class="metric-box">
+    <h3>⚡ Model</h3>
+    Machine Learning Classifier
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.write("")
+
+    st.markdown("""
+    <div class="metric-box">
+    <h3>📝 Input</h3>
+    Roman Urdu Text
+    </div>
+    """, unsafe_allow_html=True)
+
+# ==========================
 # Footer
-# -----------------------
-
-st.markdown(
-"""
-<div class='footer'>
-
-Developed using ❤️ Streamlit | Machine Learning | Scikit-Learn
-
+# ==========================
+st.markdown("""
+<div class="footer">
+Made with ❤️ using Streamlit | Machine Learning | Scikit-Learn
 </div>
-""",
-unsafe_allow_html=True
-)
+""", unsafe_allow_html=True)
